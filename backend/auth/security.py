@@ -14,10 +14,12 @@ except ImportError:
     from database import get_db
     from models.db_models import User, UserRole
 
-SECRET_KEY = os.getenv(
-    "JWT_SECRET_KEY",
-    "creditpath-ai-super-secure-production-jwt-token-key-2026-sha256",
-)
+SECRET_KEY = os.getenv("JWT_SECRET_KEY")
+
+if not SECRET_KEY:
+    raise RuntimeError(
+        "JWT_SECRET_KEY environment variable must be configured."
+    )
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "120"))
 

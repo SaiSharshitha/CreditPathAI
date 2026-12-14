@@ -75,7 +75,7 @@ def register(payload: UserRegister, db: Session = Depends(get_db)):
             detail="Email already registered",
         )
 
-    assigned_role = normalize_role(payload.role)
+    assigned_role = UserRole.BORROWER
     new_user = User(
         email=payload.email.lower(),
         hashed_password=hash_password(payload.password),

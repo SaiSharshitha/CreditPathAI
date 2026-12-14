@@ -1,3 +1,4 @@
+import os
 import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
@@ -81,7 +82,8 @@ async def lifespan(app: FastAPI):
     # Seed demo credentials
     db = SessionLocal()
     try:
-        seed_demo_accounts(db)
+        if os.getenv("SEED_DEMO_ACCOUNTS", "false").lower() == "true":
+            seed_demo_accounts(db)
     finally:
         db.close()
 
@@ -104,6 +106,11 @@ ALLOWED_ORIGINS = [
     "http://127.0.0.1:3000",
 ]
 
+ALLOWED_ORIGINS.extend([
+    origin.strip().rstrip("/")
+    for origin in os.getenv("CORS_ORIGINS", "").split(",")
+    if origin.strip()
+])
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
